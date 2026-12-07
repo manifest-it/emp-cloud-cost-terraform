@@ -12,17 +12,17 @@ locals {
   identity_resource_group = local.identity_parts[1]
   identity_name           = local.identity_parts[2]
 
-  location              = coalesce(var.location, data.azurerm_resource_group.this.location)
-  daily_job_name        = "${var.resource_prefix}-agent"
-  backfill_job_name     = "${var.resource_prefix}-backfill"
-  environment_name      = "${var.resource_prefix}-env"
-  workspace_name        = "${var.resource_prefix}-logs"
-  registry_name         = coalesce(var.container_registry_name, "${replace(var.resource_prefix, "-", "")}${substr(sha1(data.azurerm_resource_group.this.id), 0, 8)}")
-  image_repository      = "azure-cloud-cost-connector"
-  image_uri             = "${azurerm_container_registry.collector.login_server}/${local.image_repository}:${var.artifact_version}"
-  workload_profile_name = "Consumption"
-  memory                = format("%gGi", var.cpu * 2)
-  mit_api_key_secret    = "mit-api-key"
+  location                = coalesce(var.location, data.azurerm_resource_group.this.location)
+  daily_job_name          = "${var.resource_prefix}-agent"
+  backfill_job_name       = "${var.resource_prefix}-backfill"
+  environment_name        = "${var.resource_prefix}-env"
+  workspace_name          = "${var.resource_prefix}-logs"
+  registry_name           = coalesce(var.container_registry_name, "${replace(var.resource_prefix, "-", "")}${substr(sha1(data.azurerm_resource_group.this.id), 0, 8)}")
+  image_repository        = "azure-cloud-cost-connector"
+  image_uri               = "${azurerm_container_registry.collector.login_server}/${local.image_repository}:${var.artifact_version}"
+  workload_profile_name   = "Consumption"
+  memory                  = format("%gGi", var.cpu * 2)
+  mit_api_key_secret_name = "mit-api-key"
 
   runtime_environment = {
     AZURE_BILLING_ACCOUNT_ID = var.billing_account_id
@@ -166,7 +166,7 @@ resource "azurerm_container_app_job" "daily" {
   }
 
   secret {
-    name  = local.mit_api_key_secret
+    name  = local.mit_api_key_secret_name
     value = var.mit_api_key
   }
 
@@ -189,7 +189,7 @@ resource "azurerm_container_app_job" "daily" {
 
       env {
         name        = "MIT_API_KEY"
-        secret_name = local.mit_api_key_secret
+        secret_name = local.mit_api_key_secret_name
       }
     }
   }
@@ -227,7 +227,7 @@ resource "azurerm_container_app_job" "backfill" {
   }
 
   secret {
-    name  = local.mit_api_key_secret
+    name  = local.mit_api_key_secret_name
     value = var.mit_api_key
   }
 
@@ -249,7 +249,7 @@ resource "azurerm_container_app_job" "backfill" {
 
       env {
         name        = "MIT_API_KEY"
-        secret_name = local.mit_api_key_secret
+        secret_name = local.mit_api_key_secret_name
       }
     }
   }

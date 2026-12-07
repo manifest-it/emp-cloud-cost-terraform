@@ -10,12 +10,14 @@ versioned in JFrog Artifactory.
 modules/
   aws/       AWS Lambda and EventBridge Scheduler connector
   gcp/       GCP Cloud Run Job and Cloud Scheduler connector
+  azure/     Azure Container Apps Jobs (daily + backfill) connector
 examples/
   aws/       Minimal AWS module usage
   gcp/       Minimal GCP module usage
+  azure/     Minimal Azure module usage
 ```
 
-AWS and GCP are independent modules. They do not share provider conditionals,
+AWS, GCP and Azure are independent modules. They do not share provider conditionals,
 state, or deployment resources.
 
 ## Architecture
@@ -23,15 +25,18 @@ state, or deployment resources.
 ```text
 AWS: Scheduler -> Lambda -> Cost Explorer -> EMP API
 GCP: Scheduler -> Cloud Run Job -> BigQuery billing export -> EMP API
+Azure: Container Apps Job schedule -> Cost Management Query API -> EMP API
 ```
 
 | Provider | Main resources created | Runtime access |
 | --- | --- | --- |
 | AWS | S3 artifact bucket, Lambda, Scheduler, SQS DLQ, logs, IAM roles | Cost Explorer read and log write |
 | GCP | Artifact Registry, Cloud Run Job, Scheduler, Secret Manager, service accounts | BigQuery read/query, log write, and connector-secret read |
+| Azure | ACR, Container Apps environment and two jobs, Log Analytics, AcrPull assignment | Billing role granted before apply (EA Enrollment reader or MCA Billing account reader) and AcrPull |
 
 Terraform needs permission to manage those resources and IAM bindings. See the
-[AWS](modules/aws/README.md) and [GCP](modules/gcp/README.md) module READMEs for
+[AWS](modules/aws/README.md), [GCP](modules/gcp/README.md) and
+[Azure](modules/azure/README.md) module READMEs for
 provider-specific prerequisites.
 
 ## AWS usage
@@ -92,6 +97,17 @@ Google requires a billing administrator to enable the standard usage export in
 the Cloud Billing console after the dataset is created.
 See [modules/gcp/README.md](modules/gcp/README.md) for the complete deployment
 contract and [examples/gcp](examples/gcp) for a minimal caller.
+
+## Azure usage
+
+The Azure module deploys two outbound-only Container Apps Jobs that run as a
+pre-created user-assigned managed identity: a daily job on a schedule and a
+backfill job with no schedule, which `terraform apply` starts when
+`backfill_enabled` is true. It imports the exact CI-built OCI image into a
+module-owned Azure Container Registry. A billing administrator must grant the
+identity a billing role (EA or MCA) before the first apply.
+See [modules/azure/README.md](modules/azure/README.md) for the complete
+deployment contract and [examples/azure](examples/azure) for a minimal caller.
 
 ## Releases
 

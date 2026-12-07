@@ -1,0 +1,22 @@
+{
+    "failed_checks": [
+        {
+            "file": "/main.tf",
+            "findings": [
+                {
+                    "resource": "azurerm_container_registry.collector",
+                    "check_ids": [
+                        "CKV_AZURE_139",
+                        "CKV_AZURE_163",
+                        "CKV_AZURE_164",
+                        "CKV_AZURE_165",
+                        "CKV_AZURE_166",
+                        "CKV_AZURE_167",
+                        "CKV_AZURE_233",
+                        "CKV_AZURE_237"
+                    ]
+                }
+            ]
+        }
+    ]
+}

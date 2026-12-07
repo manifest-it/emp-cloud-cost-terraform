@@ -1,0 +1,31 @@
+resource_group_name = "customer-cost-connector-rg"
+managed_identity_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/customer-cost-connector-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/emp-azure-cloud-cost-agent-id"
+# EA: digits only. MCA: "<guid>:<guid>_YYYY-MM-DD".
+billing_account_id = "12345678"
+
+artifact_version      = "0.1.0"
+jfrog_artifactory_url = "https://company.jfrog.io/artifactory"
+jfrog_repository      = "mit-cloud-cost-agent"
+
+empirik_api_url  = "https://customer.api.manifestit.tech/client/cost"
+org_key          = "customer-org-key"
+cost_source_id   = 42
+mit_api_key      = "<API_KEY_PLACEHOLDER>"
+environment_name = "production"
+
+# location            = "westeurope" # defaults to the resource group location
+schedule_expression = "0 10 * * *" # UTC
+
+# Historical backfill started automatically by terraform apply. Later applies
+# do not start it again unless the range or backfill_run_id changes. Omit both
+# dates for backfill_days (default 15) ending at N-2. At most 184 days.
+backfill_enabled    = false
+backfill_start_date = ""
+backfill_end_date   = ""
+# backfill_run_id          = ""
+# backfill_timeout_seconds = 7200
+
+tags = {
+  application = "cloud-cost-connector"
+  managed_by  = "terraform"
+}

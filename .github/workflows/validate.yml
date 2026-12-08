@@ -31,11 +31,19 @@ jobs:
         run: |
           set -euo pipefail
           terraform -chdir=modules/aws fmt -check -diff
-          terraform -chdir=modules/aws init -backend=false
+          bash .github/scripts/init-locked-terraform.sh modules/aws
           terraform -chdir=modules/aws validate
           bash -n modules/aws/scripts/*.sh
           checkov --directory modules/aws --framework terraform --baseline modules/aws/.checkov.baseline --quiet --compact --skip-download
           checkov --directory . --framework secrets --quiet --compact --skip-download
+
+      - name: Upload provider checksums
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aws-provider-checksums
+          path: ${{ runner.temp }}/provider-checksums/*.sha256
+          if-no-files-found: error
 
   gcp:
     runs-on: ubuntu-24.04
@@ -59,14 +67,22 @@ jobs:
         run: |
           set -euo pipefail
           terraform -chdir=modules/gcp fmt -check -diff
-          terraform -chdir=modules/gcp init -backend=false
+          bash .github/scripts/init-locked-terraform.sh modules/gcp
           terraform -chdir=modules/gcp validate
           terraform -chdir=modules/gcp test
           terraform -chdir=examples/gcp fmt -check -diff
-          terraform -chdir=examples/gcp init -backend=false
+          bash .github/scripts/init-locked-terraform.sh examples/gcp
           terraform -chdir=examples/gcp validate
           bash -n modules/gcp/scripts/*.sh
           checkov --directory modules/gcp --framework terraform --baseline modules/gcp/.checkov.baseline --quiet --compact --skip-download
+
+      - name: Upload provider checksums
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gcp-provider-checksums
+          path: ${{ runner.temp }}/provider-checksums/*.sha256
+          if-no-files-found: error
 
   azure:
     runs-on: ubuntu-24.04
@@ -90,11 +106,19 @@ jobs:
         run: |
           set -euo pipefail
           terraform -chdir=modules/azure fmt -check -diff
-          terraform -chdir=modules/azure init -backend=false
+          bash .github/scripts/init-locked-terraform.sh modules/azure
           terraform -chdir=modules/azure validate
           terraform -chdir=modules/azure test
           terraform -chdir=examples/azure fmt -check -diff
-          terraform -chdir=examples/azure init -backend=false
+          bash .github/scripts/init-locked-terraform.sh examples/azure
           terraform -chdir=examples/azure validate
           bash -n modules/azure/scripts/*.sh
           checkov --directory modules/azure --framework terraform --baseline modules/azure/.checkov.baseline --quiet --compact --skip-download
+
+      - name: Upload provider checksums
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: azure-provider-checksums
+          path: ${{ runner.temp }}/provider-checksums/*.sha256
+          if-no-files-found: error

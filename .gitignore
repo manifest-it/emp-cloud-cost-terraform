@@ -1,6 +1,5 @@
 .DS_Store
 .terraform/
-modules/**/.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 *.tfplan
